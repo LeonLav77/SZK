@@ -7,6 +7,15 @@
         @csrf @method('PUT')
 
         <div class="card">
+            <h2 style="margin-top:0">Tekst "O projektu"</h2>
+            <p class="muted">Stranica O projektu na webu. Isti je za sva izdanja.</p>
+            <x-field name="about_title" label="Naslov" :value="$settings['about_title']" placeholder="O projektu"
+                     help="Veliki naslov stranice. Kratko, npr. O projektu." />
+            <x-field name="about_body" label="Tekst" type="textarea" :value="$settings['about_body']" rows="10"
+                     help="Prazan red = novi odlomak. **ovako** = podebljano." />
+        </div>
+
+        <div class="card">
             <h2 style="margin-top:0">Kontakt</h2>
             <p class="muted">Prikazuje se u kontakt kućici na početnoj stranici.</p>
             <x-field name="contact_email" label="Email" type="email" :value="$settings['contact_email']" />

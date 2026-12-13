@@ -16,6 +16,8 @@ class SettingController extends Controller
     public function update(Request $request)
     {
         Setting::store($request->validate([
+            'about_title' => ['nullable', 'string', 'max:255'],
+            'about_body' => ['nullable', 'string'],
             'contact_email' => ['nullable', 'email', 'max:255'],
             'contact_instagram' => ['nullable', 'string', 'max:255'],
             'contact_link' => ['nullable', 'url', 'max:255'],

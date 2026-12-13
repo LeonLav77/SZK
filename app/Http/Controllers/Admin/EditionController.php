@@ -85,8 +85,6 @@ class EditionController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'about_title' => ['nullable', 'string', 'max:255'],
-            'about_body' => ['nullable', 'string'],
             'pdf' => ['nullable', 'file', 'mimes:pdf', 'max:20480'],
             'cover' => ['nullable', 'image', 'max:20480'],
         ]);

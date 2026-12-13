@@ -5,11 +5,13 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
-/** Simple key/value store for global settings (contact info, countdown...). */
+/** Simple key/value store for global settings (O projektu text, contact info, countdown...). */
 #[Fillable(['key', 'value'])]
 class Setting extends Model
 {
     public const DEFAULTS = [
+        'about_title' => 'O projektu',
+        'about_body' => '',
         'contact_email' => '',
         'contact_instagram' => '',
         'contact_link' => '',

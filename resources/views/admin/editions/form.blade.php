@@ -33,14 +33,6 @@
         </div>
 
         <div class="card">
-            <h2 style="margin-top:0">Tekst "O projektu"</h2>
-            <x-field name="about_title" label="Naslov" :value="$edition->about_title" placeholder="O projektu"
-                     help="Veliki naslov na početnoj. Kratko, npr. O projektu." />
-            <x-field name="about_body" label="Tekst" type="textarea" :value="$edition->about_body" rows="12"
-                     help="Prazan red = novi odlomak. **ovako** = podebljano." />
-        </div>
-
-        <div class="card">
             <h2 style="margin-top:0">Tiskano izdanje</h2>
             <div class="grid-2">
                 <x-upload name="pdf" label="PDF" kind="pdf" :current="$edition->pdf_path"

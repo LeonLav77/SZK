@@ -206,19 +206,19 @@ class Edition2026Seeder extends Seeder
 
     public function run(): void
     {
-        // Contact from the booklet, only where nothing is set yet.
+        // O projektu text and contact from the booklet, only where nothing is set yet.
         Setting::store(array_filter([
+            'about_body' => Setting::read('about_body') ? null
+                : "Studentska zlatna karta donosi popuste za studente u Zagrebu – hrana, sport, kultura i usluge na jednom mjestu.\n\n"
+                .'Kupone mogu koristiti svi studenti bez obzira na mjesto stanovanja, zato je poželjno uvijek pri ruci imati x-icu ili indeks. '
+                ."Kupone možete koristiti do 01.09.2026. ili do datuma koji je oglašivač naveo u svom oglasu.\n\n"
+                .'Sufinancirano od strane Studentskog centra u Zagrebu. Organizator projekta: KMT Gornji Grad i USPZ-Hrvatska.',
             'contact_email' => Setting::read('contact_email') ? null : 'zlatnakarta@gmail.com',
             'contact_instagram' => Setting::read('contact_instagram') ? null : '@studentska_zlatna_karta',
         ]));
 
         $edition = Edition::create([
             'name' => 'Proljeće/Ljeto 2026.',
-            'about_title' => 'O projektu',
-            'about_body' => "Studentska zlatna karta donosi popuste za studente u Zagrebu – hrana, sport, kultura i usluge na jednom mjestu.\n\n"
-                .'Kupone mogu koristiti svi studenti bez obzira na mjesto stanovanja, zato je poželjno uvijek pri ruci imati x-icu ili indeks. '
-                ."Kupone možete koristiti do 01.09.2026. ili do datuma koji je oglašivač naveo u svom oglasu.\n\n"
-                .'Sufinancirano od strane Studentskog centra u Zagrebu. Organizator projekta: KMT Gornji Grad i USPZ-Hrvatska.',
             'pdf_path' => $this->copy('brosura.pdf', 'pdfs/szk-2026-proljece-ljeto.pdf'),
             'cover_path' => $this->copy('p01.jpg', 'covers/szk-2026-proljece-ljeto.jpg'),
         ]);

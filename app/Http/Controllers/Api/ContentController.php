@@ -8,6 +8,7 @@ use App\Http\Resources\EditionResource;
 use App\Models\Category;
 use App\Models\Edition;
 use App\Models\Setting;
+use Illuminate\Support\Str;
 
 class ContentController extends Controller
 {
@@ -25,6 +26,10 @@ class ContentController extends Controller
         $settings = Setting::values();
 
         return ['data' => [
+            'about_title' => $settings['about_title'] ?: 'O projektu',
+            'about_html' => $settings['about_body']
+                ? Str::markdown($settings['about_body'], ['html_input' => 'escape', 'allow_unsafe_links' => false])
+                : null,
             'contact_email' => $settings['contact_email'] ?: null,
             'contact_instagram' => $settings['contact_instagram'] ?: null,
             'contact_link' => $settings['contact_link'] ?: null,

@@ -108,15 +108,14 @@ async function viewHome() {
 }
 
 async function viewAbout() {
-  const [edition, settings] = await Promise.all([get('/edition'), get('/settings')]);
-  const s = settings || {};
+  const s = (await get('/settings')) || {};
   const insta = (s.contact_instagram || '').replace(/^@/, '');
 
   return { title: 'O projektu', html: `
   <div class="home">
     <section class="hero">
-      <h1 tabindex="-1">${esc(edition?.about_title || 'O projektu')}</h1>
-      ${edition?.about_html ? `<div class="hero-copy">${edition.about_html}</div>` : ''}
+      <h1 tabindex="-1">${esc(s.about_title || 'O projektu')}</h1>
+      ${s.about_html ? `<div class="hero-copy">${s.about_html}</div>` : ''}
       <a class="pill outline about-issues" href="#/izdanja">Tiskana izdanja →</a>
     </section>
     <section class="contact" aria-labelledby="kontakt-h">
