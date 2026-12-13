@@ -188,7 +188,7 @@ async function viewCoupons() {
     title: 'Kuponi',
     html: `
   <h1 class="page-h" tabindex="-1">Kuponi</h1>
-  <p class="lead">Odaberi popust, pa ga iskoristi na blagajni.</p>
+  <p class="lead">Odaberi popust pa ga iskoristi na blagajni.</p>
   ${used.length > 1 ? `<div class="chips" role="group" aria-label="Kategorije">${chip(null, 'Sve')}${used.map(c => chip(c.id, c.name)).join('')}</div>` : ''}
   ${coupons.length ? `<div class="coupons" id="grid">${tiles()}</div>` : '<p class="empty">Trenutno nema kupona.</p>'}`,
     after() {
@@ -401,7 +401,7 @@ async function viewRedeem(id) {
   <div class="redeem${c.code ? ' has-code' : ''}">
     <div>
       <h1 id="rd-h" tabindex="-1">Kupon je aktiviran</h1>
-      <p class="sub" id="rd-sub">Pokaži ovaj ekran na blagajni.</p>
+      <p class="sub" id="rd-sub" hidden></p>
       <p class="who">${esc(c.titular.name)}, ${esc(c.discount)}</p>
     </div>
     <div class="rd-timer">
@@ -409,7 +409,6 @@ async function viewRedeem(id) {
       <div>
         <p class="timer-l">Trajanje kupona</p>
         <p class="timer" id="left" aria-live="off">${pad(Math.floor(seconds / 60))}:${pad(seconds % 60)}</p>
-        <p class="clock" id="clock"></p>
       </div>
     </div>
     <div>
@@ -459,12 +458,12 @@ function startRedeem(seconds) {
     const left = Math.ceil(ms / 1000);
     pie.style.setProperty('--e', (360 * (1 - ms / total)).toFixed(2));
     document.getElementById('left').textContent = pad(Math.floor(left / 60)) + ':' + pad(left % 60);
-    const d = new Date();
-    document.getElementById('clock').textContent = 'Sada je ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
     if (ms === 0) {
       clearInterval(timer); timer = null;
       document.getElementById('rd-h').textContent = 'Kupon je istekao';
-      document.getElementById('rd-sub').textContent = 'Vrati se na popis i odaberi novi kupon.';
+      const sub = document.getElementById('rd-sub');
+      sub.textContent = 'Vrati se na popis i odaberi novi kupon.';
+      sub.hidden = false;
       document.getElementById('rd-note').hidden = true;
       document.querySelector('.promo')?.remove();
       document.getElementById('rd-back').hidden = false;

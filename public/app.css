@@ -58,7 +58,7 @@ html.yellow .bar nav a[aria-current="page"]{background:var(--yellow);color:var(-
 .hero-copy{margin:22px auto 0;max-width:52ch;text-align:left;display:grid;gap:14px;font-weight:500}
 .contact{position:relative;align-self:center;width:100%;max-width:420px;text-align:center;background:var(--blue);border:3px solid var(--yellow);border-radius:24px;padding:18px 20px}
 /* Dots fade in across the gap above the card and run into it (the card's own background covers the rest) */
-.contact::before{content:"";position:absolute;z-index:-1;left:50%;width:100vw;margin-left:-50vw;bottom:50%;height:clamp(90px,15vh,170px);background:radial-gradient(var(--yellow) 34%,transparent 37%) 50% 100%/12px 12px;-webkit-mask-image:linear-gradient(180deg,transparent,#000 75%);mask-image:linear-gradient(180deg,transparent,#000 75%);opacity:.8;pointer-events:none}
+.contact::before{content:"";position:absolute;z-index:-1;left:50%;width:100vw;margin-left:-50vw;top:calc(50% - clamp(90px,15vh,170px));bottom:calc(-1 * (clamp(16px,3vh,40px) + var(--tabbar-h)));background:radial-gradient(var(--yellow) 34%,transparent 37%) 50% 0/12px 12px;-webkit-mask-image:linear-gradient(180deg,transparent,#000 clamp(68px,11vh,128px));mask-image:linear-gradient(180deg,transparent,#000 clamp(68px,11vh,128px));opacity:.8;pointer-events:none}
 .contact h2{font-size:1.7rem;letter-spacing:.02em}
 .contact p{margin-top:6px;font-weight:500}
 .contact a{text-underline-offset:3px}
@@ -256,10 +256,10 @@ html.yellow .page{padding-bottom:16px}
 .landing-hero{position:relative;isolation:isolate;text-align:center;display:flex;flex-direction:column;align-items:center;min-height:calc(100vh - 64px - env(safe-area-inset-top,0px));min-height:calc(100svh - 64px - env(safe-area-inset-top,0px));margin-top:calc(-1 * clamp(28px,6vw,64px));padding:24px 0 clamp(40px,8vh,72px)}
 .landing-title{margin:auto 0}
 .landing-hero .pill{flex:none}
-/* Dot band: full viewport width, fades in above the CTA and runs into a yellow rule closing the hero */
+/* Dot band: full viewport width, fades in above the CTA and runs into a thin rule closing the hero */
 .landing-hero::after{content:"";position:absolute;z-index:-1;left:50%;width:100vw;margin-left:-50vw;bottom:-32px;height:min(300px,40vh);background:radial-gradient(var(--yellow) 34%,transparent 37%) 50% 100%/12px 12px;-webkit-mask-image:linear-gradient(180deg,transparent,#000 70%);mask-image:linear-gradient(180deg,transparent,#000 70%);opacity:.55;pointer-events:none}
 /* Sits 32px below the hero, which is exactly one screen tall, so the rule only shows once you scroll */
-.landing-hero::before{content:"";position:absolute;left:50%;width:100vw;margin-left:-50vw;bottom:-32px;height:5px;background:var(--yellow)}
+.landing-hero::before{content:"";position:absolute;left:50%;width:100vw;margin-left:-50vw;bottom:-32px;height:2px;background:rgba(255,255,255,.2)}
 html,body{overflow-x:clip}
 .eyebrow{font-weight:800;text-transform:uppercase;letter-spacing:.18em;color:var(--yellow);font-size:.9rem}
 .landing-hero h1{margin-top:6px;font-size:clamp(4.6rem,22vw,10rem);line-height:.86;color:var(--yellow)}
@@ -276,9 +276,9 @@ html,body{overflow-x:clip}
 .rail::-webkit-scrollbar{display:none}
 /* White tiles like the coupon list, lifted a little: bit taller, bigger discount, thin yellow base */
 .rail .tile{scroll-snap-align:start;min-height:196px}
-/* Izdvojeno reads as its own section: full-width lighter band between yellow rules,
+/* Izdvojeno reads as its own section: full-width lighter band between thin rules,
    framed by two dot patches in opposite corners that fade out diagonally */
-.featured{position:relative;isolation:isolate;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);padding:clamp(36px,7vw,64px) 16px clamp(40px,7vw,64px);background:#1d0fae;border-block:5px solid var(--yellow)}
+.featured{position:relative;isolation:isolate;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);padding:clamp(36px,7vw,64px) 16px clamp(40px,7vw,64px);background:#1d0fae;border-block:2px solid rgba(255,255,255,.2)}
 .featured::before,.featured::after{content:"";position:absolute;z-index:-1;width:clamp(180px,36vw,380px);aspect-ratio:1;background:radial-gradient(var(--yellow) 34%,transparent 37%) 0 0/12px 12px;opacity:.5;pointer-events:none}
 .featured::before{top:0;left:0;-webkit-mask-image:radial-gradient(circle at 0 0,#000,transparent 70%);mask-image:radial-gradient(circle at 0 0,#000,transparent 70%)}
 .featured::after{bottom:0;right:0;-webkit-mask-image:radial-gradient(circle at 100% 100%,#000,transparent 70%);mask-image:radial-gradient(circle at 100% 100%,#000,transparent 70%)}
@@ -321,6 +321,9 @@ html,body{overflow-x:clip}
   /* O projektu: exactly one screen between the header and the bar, no scroll */
   .home{min-height:calc(100svh - 58px - var(--tabbar-h) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));margin-bottom:-32px}
 }
+
+/* Wider screens cancel less page padding, so the dots stop at the bottom of .home to avoid an extra scroll */
+@media (min-width:720px){.contact::before{bottom:calc(-1 * clamp(16px,3vh,40px))}}
 
 /* O projektu: the way to the printed issues (they have no tab of their own) */
 .about-issues{margin-top:clamp(14px,2.5vh,24px)}
