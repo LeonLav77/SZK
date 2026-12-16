@@ -148,6 +148,7 @@ tr:last-child td { border-bottom: 0; }
 body:has(.login) { background: var(--blue); }
 body:has(.login) .flash { background: var(--yellow); color: var(--blue); font-weight: 600; max-width: 400px; margin: 0 auto 16px; }
 .login { border: 0; }
+.login-logo { display: block; width: 160px; height: auto; margin: 0 auto 16px; }
 .login h1 { color: var(--blue); }
 .login .btn.primary { background: var(--yellow); border-color: var(--yellow); color: var(--blue); font-weight: 700; }
 .login .btn.primary:hover { filter: brightness(.95); }

@@ -65,6 +65,7 @@ async function viewHome() {
   return { html: `
   <section class="landing-hero">
     <div class="landing-title">
+      <img class="landing-logo" src="/images/logo-light-text.png" alt="" width="224" height="225">
       <p class="eyebrow">Studentska</p>
       <h1 tabindex="-1">Zlatna<br>karta</h1>
       <p class="pitch">Popusti za studente u Zagrebu. Hrana, sport, kultura i usluge na jednom mjestu.</p>

@@ -6,6 +6,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title }} · Zlatna karta</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-dark-text.png') }}">
     <link rel="stylesheet" href="{{ asset('admin.css') }}">
     @stack('head')
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
