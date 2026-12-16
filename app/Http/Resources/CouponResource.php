@@ -8,6 +8,16 @@ use Illuminate\Support\Facades\Storage;
 
 class CouponResource extends JsonResource
 {
+    private bool $redeemed = false;
+
+    /** For the redeem response: the only place that gives out the promo code of a coupon. */
+    public function redeemed(): static
+    {
+        $this->redeemed = true;
+
+        return $this;
+    }
+
     public function toArray(Request $request): array
     {
         return [
@@ -16,7 +26,9 @@ class CouponResource extends JsonResource
             'discount' => $this->discount,
             'description' => $this->description,
             'conditions' => $this->conditions,
-            'code' => $this->code,
+            // Partner ads can't be redeemed, so their code is simply shown.
+            'code' => $this->redeemed || ! $this->isRedeemable() ? $this->code : null,
+            'has_code' => filled($this->code),
             'redeemable' => $this->isRedeemable(),
             'visual_url' => $this->visual_path ? Storage::disk('public')->url($this->visual_path) : null,
             'requires_login' => $this->requires_login,

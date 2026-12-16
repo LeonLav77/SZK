@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 /**
  * Fixed list, not editable in the admin. To change it, edit NAMES and run
@@ -31,6 +32,12 @@ class Category extends Model
         foreach (self::NAMES as $i => $name) {
             static::updateOrCreate(['name' => $name], ['sort_order' => $i * 10]);
         }
+    }
+
+    /** For /kuponi/{slug}. The names are fixed in code, so it doesn't need a column. */
+    public function slug(): string
+    {
+        return Str::slug($this->name);
     }
 
     public function coupons(): HasMany

@@ -44,7 +44,7 @@ class CouponController extends Controller
             'redeemed_at' => $redemption->created_at,
             'expires_at' => $redemption->created_at->copy()->addSeconds($seconds),
             'seconds' => $seconds,
-            'coupon' => new CouponResource($coupon),
+            'coupon' => (new CouponResource($coupon))->redeemed(),
         ]];
     }
 

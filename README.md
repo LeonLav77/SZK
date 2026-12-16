@@ -1,6 +1,6 @@
 # Studentska Zlatna Karta
 
-Laravel API + simple Blade admin. SQLite. The public frontend (plain HTML/CSS + Alpine) comes later and only talks to `/api/v1`.
+Laravel with a server-rendered public site (`SiteController`, `resources/views/site`), a simple Blade admin and an API. SQLite. `public/app.js` only adds the maps and the coupon countdown.
 
 ## Local
 
@@ -39,6 +39,8 @@ demo data is local only.
 - **Titulari:** companies, entered once and reused across editions. Each can have many locations (address + map pin) for a future map.
 - **Coupons:** belong to one edition and one titular. `discount` is free text (20%, 2 za 1, −5 €...). The 1:1 visual is optional. "Samo za prijavljene" coupons are completely hidden from guests (the API returns 404).
 - **Uses:** every "Iskoristi kupon" is logged in `redemptions`. Stats show on the edition page.
+- **Public pages:** `/kuponi`, `/kuponi/{category}`, `/kuponi/{id}`, `/karta`, `/o-projektu`, `/izdanja`. Coupons change every edition, so search engines are pointed to the permanent `/partneri/{slug}`; links to coupons of older editions redirect there. Renaming a titular keeps its slug.
+- **SEO:** titles, descriptions and structured data are in `App\Support\Seo`, plus `/sitemap.xml` and `/robots.txt`. All of them use `APP_URL`, so change it when the domain changes.
 - **No email:** if a student forgets their password, the admin sets a new one under Korisnici.
 
 ## API v1
@@ -51,6 +53,6 @@ demo data is local only.
 | `GET /api/v1/print-issues` | PDFs + covers of non-draft editions |
 | `GET /api/v1/coupons?category=ID` | coupons of the active edition |
 | `GET /api/v1/coupons/{id}` | |
-| `POST /api/v1/coupons/{id}/redeem` | logs a use, returns `expires_at`, `seconds`, `code` |
+| `POST /api/v1/coupons/{id}/redeem` | logs a use, returns `expires_at`, `seconds` and the coupon with its promo `code` (elsewhere only `has_code`) |
 | `POST /api/v1/register`, `/login` | returns `{token, user}` |
 | `POST /api/v1/logout`, `GET/DELETE /api/v1/me` | `Authorization: Bearer <token>` |

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 /** Simple key/value store for global settings (O projektu text, contact info, countdown...). */
 #[Fillable(['key', 'value'])]
@@ -34,6 +35,14 @@ class Setting extends Model
     public static function read(string $key): ?string
     {
         return static::values()[$key] ?? null;
+    }
+
+    /** The "O projektu" text as safe HTML. */
+    public static function aboutHtml(): ?string
+    {
+        $body = static::read('about_body');
+
+        return $body ? Str::markdown($body, ['html_input' => 'escape', 'allow_unsafe_links' => false]) : null;
     }
 
     public static function store(array $values): void

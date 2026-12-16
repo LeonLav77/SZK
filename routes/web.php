@@ -7,10 +7,24 @@ use App\Http\Controllers\Admin\LocationController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\TitularController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\SiteController;
 use Illuminate\Support\Facades\Route;
 
-// Public site: one page, hash-routed in public/app.js, all data from /api/v1.
-Route::view('/', 'app');
+// Public site: server-rendered pages. Without the "web" group, so visitors and crawlers get no session or cookies.
+Route::withoutMiddleware('web')->controller(SiteController::class)->group(function () {
+    Route::get('/', 'home')->name('home');
+    Route::get('kuponi', 'coupons')->name('coupons');
+    Route::get('kuponi/{id}', 'coupon')->whereNumber('id')->name('coupon');
+    Route::get('kuponi/{id}/iskoristi', 'redeem')->whereNumber('id')->name('redeem');
+    Route::get('kuponi/{category}', 'coupons')->name('category');
+    Route::get('partneri/{slug}', 'partner')->name('partner');
+    Route::get('karta', 'map')->name('map');
+    Route::get('o-projektu', 'about')->name('about');
+    Route::get('izdanja', 'issues')->name('issues');
+    Route::get('izdanja/{id}', 'issue')->whereNumber('id')->name('issue');
+    Route::get('sitemap.xml', 'sitemap')->name('sitemap');
+    Route::get('robots.txt', 'robots');
+});
 
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('login', [AuthController::class, 'create'])->name('login');

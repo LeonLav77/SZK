@@ -13,6 +13,7 @@ class TitularResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
+            'slug' => $this->slug,
             'logo_url' => $this->logo_path ? Storage::disk('public')->url($this->logo_path) : null,
             'website' => $this->website,
             'instagram' => $this->instagram,

@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -33,6 +35,13 @@ class Edition extends Model
     public function redemptions(): HasManyThrough
     {
         return $this->hasManyThrough(Redemption::class, Coupon::class);
+    }
+
+    /** Printed issues: every non-draft edition that has a PDF, newest first. */
+    #[Scope]
+    protected function printIssues(Builder $query): void
+    {
+        $query->whereNotNull('pdf_path')->where('status', '!=', 'draft')->orderByDesc('activated_at');
     }
 
     public static function current(): ?self

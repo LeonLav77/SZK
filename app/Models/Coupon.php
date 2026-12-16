@@ -34,6 +34,14 @@ class Coupon extends Model
         return filled($this->discount);
     }
 
+    /** A bare amount ("120 €") reads as a price; "-50 €", percentages and 1+1 are discounts. */
+    public function isPrice(): bool
+    {
+        return preg_match('/\d/', (string) $this->discount)
+            && preg_match('/€|eur|kn/iu', $this->discount)
+            && ! preg_match('/%|^\s*[-–−]/u', $this->discount);
+    }
+
     public function edition(): BelongsTo
     {
         return $this->belongsTo(Edition::class);
