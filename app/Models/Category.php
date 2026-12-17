@@ -26,6 +26,15 @@ class Category extends Model
         'Obrazovanje',
     ];
 
+    /** The name inside a sentence: "popusti na ...". */
+    private const PHRASES = [
+        'Hrana i piće' => 'hranu i piće',
+        'Sport i rekreacija' => 'sport i rekreaciju',
+        'Kultura i zabava' => 'kulturu i zabavu',
+        'Usluge i kupovina' => 'usluge i kupovinu',
+        'Obrazovanje' => 'obrazovanje',
+    ];
+
     /** Makes sure every fixed category exists, in the right order. Existing rows (and their coupons) are kept. */
     public static function syncFixed(): void
     {
@@ -38,6 +47,11 @@ class Category extends Model
     public function slug(): string
     {
         return Str::slug($this->name);
+    }
+
+    public function phrase(): string
+    {
+        return self::PHRASES[$this->name] ?? Str::lower($this->name);
     }
 
     public function coupons(): HasMany

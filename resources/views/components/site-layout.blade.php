@@ -8,7 +8,12 @@
     'data' => null,
 ])
 @php
-    $fullTitle = $title ? "{$title} | Studentska zlatna karta" : 'Studentska zlatna karta – popusti za studente u Zagrebu';
+    // Search results cut titles at roughly 60 characters, so long ones go without the site name.
+    $fullTitle = match (true) {
+        ! $title => 'Studentska zlatna karta – popusti za studente u Zagrebu',
+        mb_strlen($title) > 45 => $title,
+        default => "{$title} | Studentska zlatna karta",
+    };
     $image ??= rtrim(config('app.url'), '/').'/images/share.png';
     $tabs = [
         ['home', 'Početna', '<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/>'],
@@ -58,6 +63,7 @@
                     <a href="{{ route($name) }}" @if ($section === $name) aria-current="page" @endif>{{ $label }}</a>
                 @endforeach
             </nav>
+            <img class="bar-logo" src="{{ asset('images/logo-dark-text.png') }}" alt="" width="224" height="225">
         </div>
     </header>
     <main id="app" class="page">

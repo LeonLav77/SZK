@@ -17,6 +17,7 @@ Route::withoutMiddleware('web')->controller(SiteController::class)->group(functi
     Route::get('kuponi/{id}', 'coupon')->whereNumber('id')->name('coupon');
     Route::get('kuponi/{id}/iskoristi', 'redeem')->whereNumber('id')->name('redeem');
     Route::get('kuponi/{category}', 'coupons')->name('category');
+    Route::get('partneri', 'partners')->name('partners');
     Route::get('partneri/{slug}', 'partner')->name('partner');
     Route::get('karta', 'map')->name('map');
     Route::get('o-projektu', 'about')->name('about');

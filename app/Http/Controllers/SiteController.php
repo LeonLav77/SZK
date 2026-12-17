@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 /** The public site. Visitors are always guests here, so login-only coupons never show. */
@@ -27,6 +28,7 @@ class SiteController extends Controller
             'count' => $coupons->count(),
             'featured' => $coupons->sortByDesc(fn (Coupon $coupon): bool => $coupon->isRedeemable())->take(self::FEATURED),
             'issue' => Edition::printIssues()->first(),
+            'settings' => Setting::values(),
             'minutes' => (int) round(Setting::read('countdown_seconds') / 60),
         ]);
     }
@@ -64,11 +66,27 @@ class SiteController extends Controller
     public function partner(string $slug): View
     {
         $titular = Titular::listed()->with('locations')->where('slug', $slug)->firstOrFail();
+        [$coupons, $others] = $this->visible()->get()->partition(fn (Coupon $c): bool => $c->titular_id === $titular->id);
+        $category = $coupons->flatMap->categories->first();
 
         return view('site.partner', [
             'titular' => $titular,
-            'coupons' => $this->visible()->whereBelongsTo($titular)->get(),
+            'coupons' => $coupons,
+            'category' => $category,
+            'similar' => $others->filter(fn (Coupon $c): bool => $category && $c->categories->contains($category))
+                ->map->titular->unique('id')->take(self::FEATURED),
         ]);
+    }
+
+    /** Every public partner, so the permanent pages stay linked after their coupons are gone. */
+    public function partners(): View
+    {
+        $offers = $this->visible()->get()->groupBy('titular_id');
+        [$current, $past] = Titular::listed()->get()
+            ->sortBy(fn (Titular $t): string => Str::ascii(Str::lower($t->name)))
+            ->partition(fn (Titular $t): bool => $offers->has($t->id));
+
+        return view('site.partners', ['current' => $current, 'past' => $past, 'offers' => $offers]);
     }
 
     public function map(): View
@@ -98,6 +116,7 @@ class SiteController extends Controller
         $urls = collect([
             ['loc' => Seo::url('home')],
             ['loc' => Seo::url('coupons')],
+            ['loc' => Seo::url('partners')],
             ['loc' => Seo::url('map')],
             ['loc' => Seo::url('about')],
             ['loc' => Seo::url('issues')],
@@ -105,11 +124,13 @@ class SiteController extends Controller
             ->concat($this->usedCategories($coupons)->map(fn (Category $c): array => ['loc' => Seo::url('category', $c->slug())]))
             ->concat($coupons->groupBy('titular_id')->map(fn (Collection $own): array => [
                 'loc' => Seo::url('partner', $own->first()->titular->slug),
-                'lastmod' => $own->max('updated_at')->toDateString(),
+                'lastmod' => max($own->max('updated_at'), $own->first()->titular->updated_at)->toDateString(),
             ]))
             ->concat(Edition::printIssues()->get()->map(fn (Edition $e): array => ['loc' => Seo::url('issue', $e->id)]));
 
-        return response()->view('site.sitemap', ['urls' => $urls])->header('Content-Type', 'application/xml');
+        // The XML declaration can't be in the Blade file: with short_open_tag on (the Docker default) PHP would run it.
+        return response('<?xml version="1.0" encoding="UTF-8"?>'."\n".view('site.sitemap', ['urls' => $urls])->render())
+            ->header('Content-Type', 'application/xml');
     }
 
     public function robots(): Response

@@ -21,7 +21,7 @@ class SiteTest extends TestCase
         $coupon = Edition::current()->coupons()->whereNotNull('discount')->first();
 
         $pages = [
-            '/', '/kuponi', '/kuponi/hrana-i-pice', '/karta', '/o-projektu', '/izdanja', '/izdanja/'.Edition::current()->id,
+            '/', '/kuponi', '/kuponi/hrana-i-pice', '/partneri', '/karta', '/o-projektu', '/izdanja', '/izdanja/'.Edition::current()->id,
             "/kuponi/{$coupon->id}", "/kuponi/{$coupon->id}/iskoristi", '/sitemap.xml', '/robots.txt',
             ...Titular::pluck('slug')->map(fn (string $slug): string => "/partneri/{$slug}"),
         ];
@@ -40,7 +40,7 @@ class SiteTest extends TestCase
         $this->get('/partneri/krumpir-co')
             ->assertOk()
             ->assertSee('<title>Krumpir&amp;Co – studentski popust 20% | Studentska zlatna karta</title>', false)
-            ->assertSee('<meta name="description" content="Domaći krumpiri u Krapinskoj.">', false)
+            ->assertSee('<meta name="description" content="Studentski popust 20%: Domaći krumpiri u Krapinskoj.">', false)
             ->assertSee('<link rel="canonical" href="'.config('app.url').'/partneri/krumpir-co">', false)
             ->assertSee('Na sve krumpire');
     }
@@ -113,6 +113,36 @@ class SiteTest extends TestCase
         $this->getJson('/api/v1/coupons')->assertSee('OGLASKOD');
     }
 
+    public function test_search_title_says_what_the_offer_is(): void
+    {
+        $active = Edition::factory()->active()->create();
+        $titles = [
+            '-20%' => 'Lokal Zagreb – studentski popust 20%',
+            '44 €' => 'Lokal Zagreb – studentska cijena 44 €',
+            'Studentske cijene' => 'Lokal Zagreb – studentske cijene',
+            '' => 'Lokal Zagreb – ponuda za studente',
+        ];
+
+        foreach ($titles as $discount => $title) {
+            $titular = Titular::factory()->create(['name' => 'Lokal']);
+            $titular->locations()->create(['address' => 'Ilica 1, Zagreb']);
+            Coupon::factory()->for($active)->for($titular)->create(['discount' => $discount ?: null]);
+
+            $this->get("/partneri/{$titular->slug}")->assertSee("<title>{$title}", false)->assertSee('Ilica 1, Zagreb">', false);
+        }
+    }
+
+    public function test_partner_list_links_current_and_past_partners(): void
+    {
+        $current = Coupon::factory()->for(Edition::factory()->active())->create()->titular;
+        $past = Coupon::factory()->for(Edition::factory()->archived())->create()->titular;
+        $draft = Coupon::factory()->for(Edition::factory())->create()->titular;
+
+        $this->get('/partneri')->assertOk()
+            ->assertSeeInOrder(["/partneri/{$current->slug}\"", 'Iz ranijih izdanja', "/partneri/{$past->slug}\""], false)
+            ->assertDontSee($draft->slug);
+    }
+
     public function test_sitemap_lists_partner_and_category_pages(): void
     {
         $coupon = Coupon::factory()->for(Edition::factory()->active())->create();
@@ -121,6 +151,7 @@ class SiteTest extends TestCase
         $this->get('/sitemap.xml')
             ->assertOk()
             ->assertHeader('Content-Type', 'application/xml')
+            ->assertSee('<?xml version="1.0" encoding="UTF-8"?>', false)
             ->assertSee(config('app.url')."/partneri/{$coupon->titular->slug}</loc>", false)
             ->assertSee(config('app.url').'/kuponi/sport-i-rekreacija</loc>', false);
         $this->get('/robots.txt')->assertSee('Sitemap: '.config('app.url').'/sitemap.xml');

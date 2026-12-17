@@ -1,10 +1,7 @@
 @use('App\Support\Seo')
-<x-site-layout section="home" :canonical="Seo::url('home')" :data="[
-    '@context' => 'https://schema.org', '@type' => 'WebSite', 'name' => 'Studentska zlatna karta', 'url' => Seo::url('home'),
-]">
+<x-site-layout section="home" :canonical="Seo::url('home')" :data="Seo::siteData($settings)">
     <section class="landing-hero">
         <div class="landing-title">
-            <img class="landing-logo" src="{{ asset('images/logo-light-text.png') }}" alt="" width="224" height="225">
             <h1><span class="eyebrow">Studentska</span> Zlatna<br>karta</h1>
             <p class="pitch">Popusti za studente u Zagrebu. Hrana, sport, kultura i usluge na jednom mjestu.</p>
         </div>
@@ -50,6 +47,28 @@
             </div>
         </section>
     @endif
+
+    <section class="block" aria-labelledby="pitanja-h">
+        <h2 id="pitanja-h">Česta pitanja</h2>
+        <div class="faq">
+            <details>
+                <summary>Tko može koristiti kupone?</summary>
+                <p>Svi studenti, bez obzira na mjesto stanovanja. Uvijek ponesi x-icu ili indeks.</p>
+            </details>
+            <details>
+                <summary>Kako iskoristiti kupon?</summary>
+                <p>Otvori kupon na mobitelu, klikni „Iskoristi kupon” i pokaži ekran na blagajni. Ako kupon ima promo kod, tada se prikaže i možeš ga upisati pri online kupnji.</p>
+            </details>
+            <details>
+                <summary>Do kada vrijede kuponi?</summary>
+                <p>Dok traje aktualno izdanje, osim ako u uvjetima kupona piše drugi datum.</p>
+            </details>
+            <details>
+                <summary>Gdje vrijede popusti?</summary>
+                <p>Kod svih <a href="{{ route('partners') }}">partnera Studentske zlatne karte</a>. Njihove adrese pronađi na <a href="{{ route('map') }}">karti popusta</a>.</p>
+            </details>
+        </div>
+    </section>
 
     <a class="more" href="{{ route('about') }}"><span>Tko stoji iza ovoga?</span><b>O projektu →</b></a>
 </x-site-layout>
